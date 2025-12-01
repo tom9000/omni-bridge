@@ -60,8 +60,13 @@ utxo-bridge-client = { git = "https://github.com/Near-One/bridge-sdk-rs", packag
 utxo-utils = { git = "https://github.com/Near-One/bridge-sdk-rs", package = "utxo-utils", rev = "a25b7c20a7ba5153a46f55f7920a694a702e17da" }
 wormhole-bridge-client = { git = "https://github.com/Near-One/bridge-sdk-rs", package = "wormhole-bridge-client", rev = "a25b7c20a7ba5153a46f55f7920a694a702e17da" }
 light-client = { git = "https://github.com/Near-One/bridge-sdk-rs", package = "light-client", rev = "a25b7c20a7ba5153a46f55f7920a694a702e17da" }
-
 omni-connector = { git = "https://github.com/Near-One/bridge-sdk-rs", package = "omni-connector", rev = "a25b7c20a7ba5153a46f55f7920a694a702e17da" }
+solana-optimistic-poc-client = { path = "../../bridge-sdk-rs-poc/bridge-sdk/bridge-clients/solana-optimistic-poc-client", optional = true }
+base64 = { version = "0.22", optional = true }
+
+[features]
+default = []
+poc-solana-optimistic = ["solana-optimistic-poc-client", "base64"]
 
 # The profile that 'dist' will build with
 [profile.dist]
