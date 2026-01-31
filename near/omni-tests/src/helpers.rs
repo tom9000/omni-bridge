@@ -6,6 +6,7 @@ pub mod tests {
     use near_workspaces::types::NearToken;
     use omni_types::{
         locker_args::{BindTokenArgs, ClaimFeeArgs, DeployTokenArgs},
+        near_events::OmniBridgeEvent,
         prover_result::{DeployTokenMessage, FinTransferMessage, LogMetadataMessage, ProverResult},
         BasicMetadata, ChainKind, Nonce, OmniAddress, TransferId,
     };
@@ -297,10 +298,19 @@ pub mod tests {
         event_name: &str,
         logs: &Vec<&String>,
     ) -> anyhow::Result<Option<serde_json::Value>> {
-        logs.iter()
-            .find(|log| log.contains(event_name))
-            .map(|log| serde_json::from_str(log).map_err(anyhow::Error::from))
-            .transpose()
+        for log in logs {
+            let Some(event) = OmniBridgeEvent::from_log_str(log) else {
+                continue;
+            };
+
+            if event.name() == event_name {
+                return serde_json::to_value(event)
+                    .map(Some)
+                    .map_err(anyhow::Error::from);
+            }
+        }
+
+        Ok(None)
     }
 
     pub fn wasm_code_hash(wasm: &[u8]) -> CryptoHash {

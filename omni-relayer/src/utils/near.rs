@@ -102,7 +102,7 @@ pub async fn handle_streamer_message(
         let receipt_id = outcome.receipt.receipt_id.to_string();
 
         for log in outcome.execution_outcome.outcome.logs {
-            let Ok(log) = serde_json::from_str::<OmniBridgeEvent>(&log) else {
+            let Some(log) = OmniBridgeEvent::from_log_str(&log) else {
                 continue;
             };
 

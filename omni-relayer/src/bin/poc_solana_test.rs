@@ -1,8 +1,8 @@
 #![cfg(feature = "poc-solana-optimistic")]
 
 use anyhow::{Context, Result};
-use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine;
+use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use clap::{Parser, ValueEnum};
 use near_crypto::SecretKey;
 use near_primitives::types::AccountId;
@@ -109,18 +109,18 @@ async fn main() -> Result<()> {
 
     let client = SolanaOptimisticPocClient::new(config);
     let res = match args.mode {
-        Mode::Happy => async {
-            let transfer_id = client.init_claim(&signer, &claim).await?;
-            client.finalize(&signer, &transfer_id).await
+        Mode::Happy => {
+            async {
+                let transfer_id = client.init_claim(&signer, &claim).await?;
+                client.finalize(&signer, &transfer_id).await
+            }
+            .await
         }
-        .await,
         Mode::Challenge => {
             let bad_base64 = BASE64_STANDARD.encode([1u8, 2, 3]);
             async {
                 let transfer_id = client.init_claim(&signer, &claim).await?;
-                client
-                    .challenge(&signer, &transfer_id, &bad_base64)
-                    .await
+                client.challenge(&signer, &transfer_id, &bad_base64).await
             }
             .await
         }
